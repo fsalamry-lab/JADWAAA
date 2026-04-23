@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f5f4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="جدوى">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>حاسبة جدوى المشروع</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f5f5f4;color:#1a1a1a;direction:rtl;padding:.75rem}
+.app{max-width:480px;margin:0 auto}
+h1{font-size:16px;font-weight:700;padding-bottom:.65rem;border-bottom:1px solid #e5e5e5;margin-bottom:.5rem}
+.sec-label{font-size:11px;font-weight:700;color:#aaa;padding:.4rem 0 .3rem;border-bottom:1px solid #ebebeb;margin:1rem 0 .55rem;letter-spacing:.05em}
+.card{background:#fff;border:1px solid #e5e5e5;border-radius:11px;padding:.6rem .9rem;margin-bottom:.45rem}
+.field{display:flex;justify-content:space-between;align-items:center;padding:.4rem 0;border-bottom:1px solid #f2f2f2}
+.field:last-child{border-bottom:none}
+.field label{font-size:13px;color:#666;flex:1}
+.field input,.field select{width:125px;font-size:13px;padding:4px 7px;border:1px solid #ddd;border-radius:7px;background:#fff;color:#111;direction:ltr;text-align:left}
+.field input:focus,.field select:focus{outline:none;border-color:#999}
+.fcard{background:#fff;border:1px solid #e5e5e5;border-radius:11px;padding:.6rem .9rem;margin-bottom:.4rem}
+.fh{display:flex;justify-content:space-between;align-items:center;margin-bottom:.45rem}
+.fname{font-size:14px;font-weight:700;color:#111}
+.fbadge{font-size:11px;color:#888;background:#f5f5f4;padding:2px 7px;border-radius:5px}
+.split-bar{display:flex;height:4px;border-radius:2px;overflow:hidden;margin-bottom:.5rem}
+.zrow{border:1px solid #ebebeb;border-radius:8px;background:#f9f9f8;padding:.45rem .6rem;margin-bottom:.3rem}
+.zrow:last-child{margin-bottom:0}
+.zh{display:flex;justify-content:space-between;align-items:center;margin-bottom:.35rem}
+.zt{font-size:12px;font-weight:600;color:#555}
+.za{font-size:12px;font-weight:700;color:#222}
+.zfields{display:flex;gap:.35rem;align-items:flex-end}
+.zf{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.zf label{font-size:10px;color:#aaa;white-space:nowrap}
+.zf input,.zf select{font-size:12px;padding:4px 5px;border:1px solid #ddd;border-radius:6px;background:#fff;color:#111;direction:ltr;width:100%;min-width:0}
+.zf input:focus,.zf select:focus{outline:none;border-color:#999}
+.zf input[readonly]{background:#f5f5f4;color:#aaa;border-color:#ebebeb}
+.ratio-err{font-size:11px;color:#c0392b;margin-top:.25rem;padding:.2rem .45rem;background:#fff0f0;border-radius:5px;display:none}
+.fstats{display:grid;grid-template-columns:repeat(3,1fr);gap:.28rem;margin-top:.38rem;padding-top:.38rem;border-top:1px solid #f0f0f0}
+.fs{background:#f5f5f4;border-radius:6px;padding:.32rem .4rem;text-align:center}
+.fs .fl{font-size:10px;color:#aaa}
+.fs .fv{font-size:13px;font-weight:700;color:#111}
+.mcard{background:#f5f5f4;border-radius:8px;padding:.55rem .75rem}
+.mcard .lbl{font-size:11px;color:#aaa;margin-bottom:.12rem}
+.mcard .val{font-size:17px;font-weight:700;color:#111}
+.mcard .sub{font-size:10px;color:#bbb;margin-top:.08rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.38rem;margin-bottom:.38rem}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:.32rem;margin-bottom:.38rem}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.28rem;margin-bottom:.32rem}
+.pstatus{border-radius:8px;padding:.45rem .7rem;font-size:13px;margin-bottom:.38rem}
+.park-ok{background:#e8f8f0;color:#1a5c3a}
+.park-warn{background:#fdecea;color:#7b1e1e}
+.result-big{font-size:20px;font-weight:700;color:#111}
+.good{color:#1D9E75}.warnc{color:#d68910}.bad{color:#c0392b}
+.verdict{border-radius:8px;padding:.45rem .7rem;font-size:13px;margin-top:.38rem}
+.divider{border:none;border-top:1px solid #e8e8e8;margin:.8rem 0}
+.banner{background:#f5f5f4;border-radius:8px;padding:.42rem .7rem;font-size:12px;color:#888;margin-bottom:.5rem;display:flex;align-items:center;gap:8px}
+.banner span{flex:1}
+.banner input{width:88px;font-size:13px;padding:4px 6px;border:1px solid #ddd;border-radius:6px;background:#fff;color:#111;direction:ltr}
+.legend{display:flex;flex-wrap:wrap;gap:8px;font-size:11px;color:#888;margin-bottom:.5rem;padding:.38rem .6rem;background:#f5f5f4;border-radius:7px}
+.ldot{width:9px;height:9px;border-radius:2px;display:inline-block;margin-left:3px;vertical-align:middle}
+.pk-table{width:100%;font-size:12px;border-collapse:collapse;margin-bottom:.38rem}
+.pk-table th{font-size:10px;color:#aaa;font-weight:600;padding:.26rem .32rem;text-align:right;border-bottom:1px solid #ebebeb}
+.pk-table td{padding:.28rem .32rem;border-bottom:1px solid #f2f2f2;color:#111}
+.pk-table tr:last-child td{border-bottom:none}
+.dt{width:100%;font-size:12px;border-collapse:collapse;margin-bottom:.38rem}
+.dt th{font-size:10px;color:#aaa;font-weight:600;padding:.28rem .35rem;text-align:right;border-bottom:1px solid #ebebeb;white-space:nowrap}
+.dt td{padding:.3rem .35rem;border-bottom:1px solid #f2f2f2;color:#111;white-space:nowrap}
+.dt tr:last-child td{border-bottom:none;font-weight:700;background:#f5f5f4}
+.dt td.num{text-align:left;direction:ltr;color:#333}
+.dt td.good{color:#1D9E75;text-align:left;direction:ltr}
+.add-btn{width:100%;padding:.45rem;font-size:13px;color:#666;background:#fff;border:1px dashed #ccc;border-radius:8px;cursor:pointer;margin-bottom:.4rem;text-align:center}
+.add-btn:hover{background:#f5f5f4;border-color:#aaa}
+.del-btn{font-size:11px;color:#c0392b;background:none;border:1px solid #f5c6c6;border-radius:5px;padding:1px 8px;cursor:pointer}
+.sync-badge{font-size:10px;color:#1D9E75;background:#e8f8f0;border-radius:4px;padding:1px 6px}
+.resync-btn{font-size:10px;color:#d68910;background:none;border:1px solid #f5dfa0;border-radius:5px;padding:1px 7px;cursor:pointer}
+.cost-breakdown{background:#f5f5f4;border-radius:8px;padding:.55rem .75rem;margin-bottom:.38rem}
+.cost-breakdown .cb-title{font-size:11px;color:#aaa;margin-bottom:.4rem;font-weight:700}
+.cb-row{display:flex;justify-content:space-between;align-items:center;padding:.28rem 0;border-bottom:1px solid #ebebeb;font-size:12px}
+.cb-row:last-child{border-bottom:none;font-weight:700;font-size:13px;padding-top:.38rem}
+.cb-row .cb-lbl{color:#666}
+.cb-row .cb-val{color:#111;font-weight:600;direction:ltr}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>حاسبة جدوى المشروع</h1>
+
+<p class="sec-label">بيانات الأرض والمشروع</p>
+<div class="card">
+  <div class="field" style="padding-top:0"><label>مساحة الأرض (م²)</label><input type="number" id="landArea" value="5942" oninput="onLandChange()"></div>
+  <div class="field"><label>سعر المتر بالسوق (ريال)</label><input type="number" id="landPrice" value="7000" oninput="calc()"></div>
+  <div class="field"><label>نسبة البناء من الأرض (%)</label><input type="number" id="buildCov" value="60" min="1" max="100" oninput="onLandChange()"></div>
+  <div class="field"><label>نسبة الشاغر (%)</label><input type="number" id="vacancy" value="10" min="0" max="50" oninput="calc()"></div>
+  <div class="field"><label>العائد المستهدف (%)</label><input type="number" id="targetYield" value="8" min="1" max="30" oninput="calc()"></div>
+</div>
+
+<p class="sec-label">تكاليف إضافية</p>
+<div class="card">
+  <div class="field" style="padding-top:0"><label>رسوم حكومية (ريال/م² عظم)</label><input type="number" id="govRate" value="6" oninput="calc()"></div>
+  <div class="field"><label>مبلغ الرسوم المحسوب</label><span id="govFeesDisplay" style="font-size:13px;font-weight:600;color:#555;direction:ltr">-</span></div>
+  <div class="field"><label>تصاميم واستشارات (ريال)</label><input type="number" id="designFees" value="0" oninput="calc()"></div>
+  <div class="field"><label>طوارئ على البناء (%)</label><input type="number" id="contingency" value="0" oninput="calc()"></div>
+</div>
+
+<p class="sec-label">معايير المواقف</p>
+<div class="card">
+  <div class="field" style="padding-top:0"><label>مساحة الموقف الواحد (م²)</label><input type="number" id="parkSqm" value="30" oninput="calc()"></div>
+  <div class="field"><label>موقف لكل كم م² تجاري</label><input type="number" id="parkPerCom" value="25" oninput="calc()"></div>
+  <div class="field"><label>موقف لكل كم م² إداري/مكتبي</label><input type="number" id="parkPerOff" value="50" oninput="calc()"></div>
+  <div class="field"><label>موقف لكل كم م² سكني</label><input type="number" id="parkPerRes" value="100" oninput="calc()"></div>
+</div>
+
+<p class="sec-label">البدروم</p>
+<div id="basementsContainer"></div>
+<button class="add-btn" onclick="addBasement()">+ إضافة بدروم</button>
+
+<p class="sec-label">الأدوار</p>
+<div class="banner">
+  <span>تكلفة عظم الأدوار الافتراضية (ريال/م²)</span>
+  <input type="number" id="defaultStruct" value="550" oninput="applyDefaults()">
+</div>
+<div class="banner">
+  <span>تشطيب المناطق العامة الافتراضية (ريال/م²)</span>
+  <input type="number" id="defaultCommonFinish" value="500" oninput="applyDefaults()">
+</div>
+<div class="banner">
+  <span>تشطيب المواقف الافتراضية (ريال/م²)</span>
+  <input type="number" id="defaultParkFinish" value="200" oninput="applyDefaults()">
+</div>
+<div class="legend">
+  <span><span class="ldot" style="background:#378ADD"></span>تجاري</span>
+  <span><span class="ldot" style="background:#8B5CF6"></span>إداري</span>
+  <span><span class="ldot" style="background:#EC4899"></span>سكني</span>
+  <span><span class="ldot" style="background:#EF9F27"></span>عامة</span>
+  <span><span class="ldot" style="background:#5DCAA5"></span>مواقف</span>
+</div>
+<div id="floorsContainer"></div>
+<button class="add-btn" onclick="addFloor()">+ إضافة دور</button>
+
+<div class="divider"></div>
+<p class="sec-label" style="margin-top:0">ملخص المواقف</p>
+<div id="parkingSummary"></div>
+
+<div class="divider"></div>
+<p class="sec-label" style="margin-top:0">تكلفة البناء بالتفصيل</p>
+<div id="costTable"></div>
+
+<div class="divider"></div>
+<p class="sec-label" style="margin-top:0">الإيجارات بالتفصيل</p>
+<div id="incomeTable"></div>
+
+<div class="divider"></div>
+<p class="sec-label" style="margin-top:0">النتائج المالية</p>
+<div id="resultsSection"></div>
+</div>
+
+<script>
+/* ── helpers ── */
+const $=id=>document.getElementById(id);
+function fmt(n){if(n==null||isNaN(n))return'-';const a=Math.abs(n);if(a>=1e6)return(n/1e6).toFixed(2)+' م';return Math.round(n).toLocaleString('ar-SA')}
+function fmtPct(n){return isNaN(n)?'-':(n*100).toFixed(1)+'%'}
+function g(id){return parseFloat($(id)&&$(id).value)||0}
+function setT(id,v){const e=$(id);if(e)e.textContent=v}
+
+/* ── constants ── */
+const TYPE_COL={commercial:'#378ADD',office:'#8B5CF6',residential:'#EC4899'};
+const TYPE_LBL={commercial:'تجاري',office:'إداري/مكتبي',residential:'سكني'};
+const TYPE_RENT={commercial:800,office:450,residential:300};
+const SYNC_FIELDS=['type','usageRatio','commonRatio','parkRatio','usageFinish','commonFinish','parkFinish','rentPerSqm'];
+const FLOOR_NAMES=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر',
+  'الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرون'];
+
+/* ── state ── */
+let basements=[];
+let floors=[];
+
+/* ── helpers ── */
+function gfGross(){return g('landArea')*g('buildCov')/100;}
+function isMez(i){return i===1&&floors.length>2;}
+function isUpper(i){return i>0&&!isMez(i);}
+
+function floorLabel(i){
+  if(i===0)return'الأرضي';
+  if(isMez(i))return'الميزانين';
+  const off=floors.length>2?2:1,d=i-off+1;
+  return'الدور '+(FLOOR_NAMES[d-1]||d);
+}
+
+function getZones(i){
+  const fa=gfGross(),psqm=g('parkSqm')||30,fl=floors[i];
+  if(i===0){
+    return{usage:fa*(fl.usageRatio/100),common:fa*(fl.commonRatio/100),park:fa*(fl.parkRatio/100),gross:fa};
+  }
+  if(isMez(i)){
+    const gf=floors[0];
+    const u=fa*(gf.usageRatio/100)*0.5;
+    const c=fa*(gf.commonRatio/100)*0.5;
+    const p=fa*(gf.parkRatio/100); // نفس مساحة مواقف الأرضي
+    return{usage:u,common:c,park:p,gross:u+c+p};
+  }
+  return{usage:fa*(fl.usageRatio/100),common:fa*(fl.commonRatio/100),park:fa*(fl.parkRatio/100),gross:fa};
+}
+
+function newFloorDef(isGF,isMezFlag){
+  const def=g('defaultStruct')||550;
+  const gf=floors[0];
+  return{
+    type:      isGF||isMezFlag?'commercial':(gf?gf.type:'office'),
+    usageRatio:isGF||isMezFlag?60:(gf?gf.usageRatio:50),
+    commonRatio:isGF||isMezFlag?5:(gf?gf.commonRatio:10),
+    parkRatio:  isGF||isMezFlag?35:(gf?gf.parkRatio:40),
+    structCost:def, structOverridden:false,
+    usageFinish:isGF||isMezFlag?0:(gf?gf.usageFinish:0),
+    commonFinish:isGF||isMezFlag?(g('defaultCommonFinish')||500):(gf?gf.commonFinish:(g('defaultCommonFinish')||500)),
+    parkFinish:  isGF||isMezFlag?(g('defaultParkFinish')||200):(gf?gf.parkFinish:(g('defaultParkFinish')||200)),
+    commonFinishOverridden:false,
+    parkFinishOverridden:false,
+    rentPerSqm: isGF||isMezFlag?800:(gf?gf.rentPerSqm:450),
+    overridden:{}
+  };
+}
+
+/* ── init ── */
+function init(){
+  basements=[{area:5942,commonRatio:3,parkRatio:97,structCost:900,commonFinish:500,parkFinish:200}];
+  floors=[
+    newFloorDef(true,false),   // أرضي
+    newFloorDef(false,true),   // ميزانين
+    newFloorDef(false,false)   // الدور الأول
+  ];
+  renderBasements();
+  renderFloors();
+  calc();
+}
+
+/* ── land change ── */
+function onLandChange(){
+  // تحديث مساحات الأدوار بدون إعادة رسم كاملة
+  floors.forEach(function(_,i){ refreshFloorDisplay(i); });
+  calc();
+}
+
+/* ── basements ── */
+function addBasement(){
+  const last=basements[basements.length-1];
+  basements.push({
+    area:last.area,
+    commonRatio:last.commonRatio,
+    parkRatio:last.parkRatio,
+    structCost:last.structCost,
+    commonFinish:last.commonFinish,
+    parkFinish:last.parkFinish
+  });
+  renderBasements();calc();
+}
+function removeBasement(i){
+  if(basements.length<=1)return;
+  basements.splice(i,1);renderBasements();calc();
+}
+
+function renderBasements(){
+  const con=$('basementsContainer');
+  con.innerHTML='';
+  basements.forEach(function(bs,i){
+    const lbl=basements.length===1?'البدروم':'البدروم '+(FLOOR_NAMES[i]||i+1);
+    const comA=bs.area*(bs.commonRatio/100);
+    const pkA=bs.area*(bs.parkRatio/100);
+    const pkCnt=Math.floor(pkA/(g('parkSqm')||30));
+    const div=document.createElement('div');
+    div.className='fcard';
+
+    const hdr=document.createElement('div');
+    hdr.className='fh';
+    const title=document.createElement('span');
+    title.className='fname';title.textContent=lbl;
+    hdr.appendChild(title);
+    if(basements.length>1){
+      const db=document.createElement('button');
+      db.className='del-btn';db.textContent='حذف';
+      db.onclick=function(){removeBasement(i);};
+      hdr.appendChild(db);
+    }
+    div.appendChild(hdr);
+
+    const bar=document.createElement('div');
+    bar.className='split-bar';bar.id='bBar'+i;
+    bar.innerHTML='<div style="background:#EF9F27;width:'+bs.commonRatio+'%"></div><div style="background:#5DCAA5;width:'+bs.parkRatio+'%"></div>';
+    div.appendChild(bar);
+
+    div.appendChild(makeBsmZone(i,'مساحة البدروم',[
+      {lbl:'م²',val:bs.area,fn:'bsV('+i+',"area",this.value)',type:'number'}
+    ],null));
+    div.appendChild(makeBsmZone(i,'مناطق عامة',[
+      {lbl:'النسبة %',val:bs.commonRatio,fn:'bsR('+i+',"commonRatio",this.value)',type:'number',idSuf:'comR'},
+      {lbl:'تشطيب/م²',val:bs.commonFinish,fn:'bsV('+i+',"commonFinish",this.value)',type:'number'}
+    ],'bCA'+i,comA));
+    div.appendChild(makeBsmZone(i,'مواقف',[
+      {lbl:'النسبة %',val:bs.parkRatio,fn:'bsR('+i+',"parkRatio",this.value)',type:'number',idSuf:'pkR'},
+      {lbl:'تشطيب/م²',val:bs.parkFinish,fn:'bsV('+i+',"parkFinish",this.value)',type:'number'}
+    ],'bPA'+i,pkA));
+    div.appendChild(makeBsmZone(i,'تكلفة العظم',[
+      {lbl:'ريال/م²',val:bs.structCost,fn:'bsV('+i+',"structCost",this.value)',type:'number'}
+    ],null));
+
+    const stats=document.createElement('div');stats.className='fstats';
+    stats.innerHTML='<div class="fs"><div class="fl">مناطق عامة</div><div class="fv" id="bCSt'+i+'">'+fmt(comA)+' م²</div></div>'+
+      '<div class="fs"><div class="fl">مواقف</div><div class="fv" id="bPSt'+i+'">'+fmt(pkA)+' م²</div></div>'+
+      '<div class="fs"><div class="fl">عدد المواقف</div><div class="fv" id="bPCt'+i+'">'+pkCnt+'</div></div>';
+    div.appendChild(stats);
+    con.appendChild(div);
+  });
+}
+
+function makeBsmZone(bi,title,fields,areaId,areaVal){
+  const zrow=document.createElement('div');zrow.className='zrow';
+  const zh=document.createElement('div');zh.className='zh';
+  const zt=document.createElement('span');zt.className='zt';zt.textContent=title;
+  zh.appendChild(zt);
+  if(areaId){
+    const za=document.createElement('span');za.className='za';za.id=areaId;za.textContent=fmt(areaVal)+' م²';
+    zh.appendChild(za);
+  }
+  zrow.appendChild(zh);
+  const zf=document.createElement('div');zf.className='zfields';
+  fields.forEach(function(f){
+    const wrap=document.createElement('div');wrap.className='zf';
+    const lbl=document.createElement('label');lbl.textContent=f.lbl;
+    const inp=document.createElement('input');
+    inp.type=f.type||'number';inp.value=f.val;
+    inp.setAttribute('oninput',f.fn);
+    wrap.appendChild(lbl);wrap.appendChild(inp);
+    zf.appendChild(wrap);
+  });
+  zrow.appendChild(zf);
+  return zrow;
+}
+
+function bsR(i,field,val){
+  basements[i][field]=Math.max(0,Math.min(100,parseInt(val)||0));
+  if(basements[i].commonRatio+basements[i].parkRatio>100){
+    const other=field==='commonRatio'?'parkRatio':'commonRatio';
+    basements[i][other]=100-basements[i][field];
+  }
+  updateBsmDisplay(i);calc();
+}
+function bsV(i,f,v){
+  basements[i][f]=parseFloat(v)||0;
+  if(f==='area')updateBsmDisplay(i);
+  calc();
+}
+function updateBsmDisplay(i){
+  const bs=basements[i];
+  const comA=bs.area*(bs.commonRatio/100),pkA=bs.area*(bs.parkRatio/100);
+  setT('bCA'+i,fmt(comA)+' م²');setT('bPA'+i,fmt(pkA)+' م²');
+  setT('bCSt'+i,fmt(comA)+' م²');setT('bPSt'+i,fmt(pkA)+' م²');
+  setT('bPCt'+i,Math.floor(pkA/(g('parkSqm')||30)));
+  const bar=$('bBar'+i);
+  if(bar){bar.children[0].style.width=bs.commonRatio+'%';bar.children[1].style.width=bs.parkRatio+'%';}
+}
+
+/* ── floors ── */
+function addFloor(){
+  // يرث من آخر دور مضاف
+  const last=floors[floors.length-1];
+  floors.push({
+    type:last.type,
+    usageRatio:last.usageRatio,
+    commonRatio:last.commonRatio,
+    parkRatio:last.parkRatio,
+    structCost:last.structCost, structOverridden:last.structOverridden,
+    usageFinish:last.usageFinish,
+    commonFinish:last.commonFinish, commonFinishOverridden:last.commonFinishOverridden,
+    parkFinish:last.parkFinish, parkFinishOverridden:last.parkFinishOverridden,
+    rentPerSqm:last.rentPerSqm,
+    overridden:{}
+  });
+  renderFloors();calc();
+}
+function removeFloor(i){
+  if(i<=1)return;
+  floors.splice(i,1);
+  renderFloors();calc();
+}
+
+function syncFromGF(){
+  if(floors.length<3)return;
+  const gf=floors[0];
+  for(var i=2;i<floors.length;i++){
+    var fl=floors[i];
+    SYNC_FIELDS.forEach(function(f){
+      if(!fl.overridden[f]){
+        fl[f]=gf[f];
+        var el=document.querySelector('[data-fl="'+i+'"][data-ft="'+f+'"]');
+        if(el&&el.tagName==='INPUT')el.value=gf[f];
+        if(el&&el.tagName==='SELECT')el.value=gf[f];
+      }
+    });
+  }
+}
+
+function applyDefaults(){
+  const defStruct=g('defaultStruct');
+  const defCommon=g('defaultCommonFinish');
+  const defPark=g('defaultParkFinish');
+  floors.forEach(function(fl,i){
+    if(!fl.structOverridden){
+      fl.structCost=defStruct;
+      var inp=document.querySelector('[data-fl="'+i+'"][data-ft="structCost"]');
+      if(inp)inp.value=defStruct;
+    }
+    if(!fl.commonFinishOverridden){
+      fl.commonFinish=defCommon;
+      var inp2=document.querySelector('[data-fl="'+i+'"][data-ft="commonFinish"]');
+      if(inp2)inp2.value=defCommon;
+    }
+    if(!fl.parkFinishOverridden){
+      fl.parkFinish=defPark;
+      var inp3=document.querySelector('[data-fl="'+i+'"][data-ft="parkFinish"]');
+      if(inp3)inp3.value=defPark;
+    }
+  });
+  calc();
+}
+function applyDefaultStruct(){ applyDefaults(); }
+
+function renderFloors(){
+  const con=$('floorsContainer');
+  con.innerHTML='';
+  floors.forEach(function(fl,i){
+    const lbl=floorLabel(i);
+    const mezFloor=isMez(i);
+    const upperFloor=isUpper(i);
+    const z=getZones(i);
+    const col=TYPE_COL[fl.type]||'#378ADD';
+    const tot=z.usage+z.common+z.park||1;
+    const uW=(z.usage/tot*100).toFixed(1);
+    const cW=(z.common/tot*100).toFixed(1);
+    const pW=(z.park/tot*100).toFixed(1);
+    const hasOverride=upperFloor&&fl.overridden&&Object.keys(fl.overridden).length>0;
+
+    const div=document.createElement('div');
+    div.className='fcard';
+
+    /* header */
+    const hdr=document.createElement('div');hdr.className='fh';
+    const nameSpan=document.createElement('span');nameSpan.className='fname';
+    nameSpan.textContent=lbl;
+    if(mezFloor){
+      const note=document.createElement('span');
+      note.style.cssText='font-size:10px;color:#aaa;margin-right:4px';
+      note.textContent='(مشتق من الأرضي)';
+      nameSpan.appendChild(note);
+    }
+    hdr.appendChild(nameSpan);
+
+    const badges=document.createElement('span');
+    badges.style.cssText='display:flex;align-items:center;gap:4px';
+
+    if(upperFloor){
+      const sb=document.createElement(hasOverride?'button':'span');
+      sb.id='flsync'+i;
+      if(hasOverride){
+        sb.className='resync-btn';
+        sb.textContent='إعادة مزامنة';
+        sb.onclick=(function(idx){return function(){resetFloor(idx);};})(i);
+      } else {
+        sb.className='sync-badge';
+        sb.textContent='مزامن';
+      }
+      badges.appendChild(sb);
+    }
+
+    const areaBadge=document.createElement('span');
+    areaBadge.className='fbadge';areaBadge.id='fg'+i;
+    areaBadge.textContent=fmt(z.gross)+' م²';
+    badges.appendChild(areaBadge);
+
+    if(i>1){
+      const db=document.createElement('button');
+      db.className='del-btn';db.textContent='حذف';
+      db.onclick=(function(idx){return function(){removeFloor(idx);};})(i);
+      badges.appendChild(db);
+    }
+    hdr.appendChild(badges);
+    div.appendChild(hdr);
+
+    /* split bar */
+    const bar=document.createElement('div');
+    bar.className='split-bar';bar.id='bar'+i;
+    bar.innerHTML='<div style="background:'+col+';width:'+uW+'%"></div>'+
+      '<div style="background:#EF9F27;width:'+cW+'%"></div>'+
+      '<div style="background:#5DCAA5;width:'+pW+'%"></div>';
+    div.appendChild(bar);
+
+    /* type selector — not for mezzanine */
+    if(!mezFloor){
+      const trow=makeZrow('نوع الاستخدام',null,null);
+      const sel=document.createElement('select');
+      sel.setAttribute('data-fl',i);sel.setAttribute('data-ft','type');
+      sel.setAttribute('onchange','floorV(this)');
+      sel.style.cssText='font-size:13px;padding:4px 7px;border:1px solid #ddd;border-radius:6px;background:#fff;color:#111;direction:rtl;width:100%';
+      [['commercial','تجاري'],['office','إداري / مكتبي'],['residential','سكني']].forEach(function(opt){
+        const o=document.createElement('option');o.value=opt[0];o.textContent=opt[1];
+        if(fl.type===opt[0])o.selected=true;
+        sel.appendChild(o);
+      });
+      const zf=document.createElement('div');zf.className='zf';zf.style.flex='2';
+      zf.appendChild(sel);
+      trow.querySelector('.zfields').appendChild(zf);
+      div.appendChild(trow);
+    }
+
+    /* usage zone */
+    const uRow=makeZrow(TYPE_LBL[fl.type]||'تجاري',fmt(z.usage)+' م²','ua'+i);
+    uRow.querySelector('.zt').id='ut'+i;
+    const uFields=uRow.querySelector('.zfields');
+    if(mezFloor){
+      uFields.appendChild(makeReadonlyZf('النسبة','50% من الأرضي'));
+    } else {
+      uFields.appendChild(makeInputZf('النسبة %',fl.usageRatio,'floorR(this)',i,'usageRatio'));
+    }
+    uFields.appendChild(makeInputZf('تشطيب/م²',fl.usageFinish,'floorV(this)',i,'usageFinish'));
+    uFields.appendChild(makeInputZf('إيجار/م²/س',fl.rentPerSqm,'floorV(this)',i,'rentPerSqm'));
+    div.appendChild(uRow);
+
+    /* common zone */
+    const cRow=makeZrow('مناطق عامة',fmt(z.common)+' م²','ca'+i);
+    const cFields=cRow.querySelector('.zfields');
+    if(mezFloor){
+      cFields.appendChild(makeReadonlyZf('النسبة','50% من الأرضي'));
+    } else {
+      cFields.appendChild(makeInputZf('النسبة %',fl.commonRatio,'floorR(this)',i,'commonRatio'));
+    }
+    cFields.appendChild(makeInputZf('تشطيب/م²',fl.commonFinish,'floorV(this)',i,'commonFinish'));
+    div.appendChild(cRow);
+
+    /* park zone */
+    const pRow=makeZrow('مواقف',fmt(z.park)+' م²','pa'+i);
+    const pFields=pRow.querySelector('.zfields');
+    if(mezFloor){
+      pFields.appendChild(makeReadonlyZf('المساحة','= مواقف الأرضي'));
+    } else {
+      pFields.appendChild(makeInputZf('النسبة %',fl.parkRatio,'floorR(this)',i,'parkRatio'));
+    }
+    pFields.appendChild(makeInputZf('تشطيب/م²',fl.parkFinish,'floorV(this)',i,'parkFinish'));
+    div.appendChild(pRow);
+
+    /* struct cost */
+    const sRow=makeZrow('تكلفة العظم',null,null);
+    const sLbl=sRow.querySelector('.zt');
+    const stag=document.createElement('span');
+    stag.id='stag'+i;stag.style.cssText='font-size:10px;color:#bbb;margin-right:3px';
+    stag.textContent=fl.structOverridden?'(مخصص)':'(افتراضي)';
+    sLbl.appendChild(stag);
+    const sFields=sRow.querySelector('.zfields');
+    sFields.appendChild(makeInputZf('ريال/م²',fl.structCost,'floorV(this)',i,'structCost'));
+    div.appendChild(sRow);
+
+    /* ratio error */
+    const errDiv=document.createElement('div');errDiv.className='ratio-err';errDiv.id='rerr'+i;
+    div.appendChild(errDiv);
+
+    /* floor stats */
+    const stats=document.createElement('div');stats.className='fstats';
+    stats.innerHTML='<div class="fs"><div class="fl">مواقف مطلوبة</div><div class="fv" id="freq'+i+'">-</div></div>'+
+      '<div class="fs"><div class="fl">مواقف متوفرة</div><div class="fv" id="fav'+i+'">-</div></div>'+
+      '<div class="fs"><div class="fl">وفر/عجز</div><div class="fv" id="fdf'+i+'">-</div></div>';
+    div.appendChild(stats);
+    con.appendChild(div);
+  });
+}
+
+function makeZrow(title,areaVal,areaId){
+  const zrow=document.createElement('div');zrow.className='zrow';
+  const zh=document.createElement('div');zh.className='zh';
+  const zt=document.createElement('span');zt.className='zt';zt.textContent=title;
+  zh.appendChild(zt);
+  if(areaId){
+    const za=document.createElement('span');za.className='za';za.id=areaId;za.textContent=areaVal||'';
+    zh.appendChild(za);
+  }
+  zrow.appendChild(zh);
+  const zf=document.createElement('div');zf.className='zfields';
+  zrow.appendChild(zf);
+  return zrow;
+}
+
+function makeInputZf(lbl,val,fn,flIdx,ft){
+  const wrap=document.createElement('div');wrap.className='zf';
+  const label=document.createElement('label');label.textContent=lbl;
+  const inp=document.createElement('input');
+  inp.type='number';inp.value=val;
+  inp.setAttribute('data-fl',flIdx);inp.setAttribute('data-ft',ft);
+  inp.setAttribute('oninput',fn);
+  wrap.appendChild(label);wrap.appendChild(inp);
+  return wrap;
+}
+
+function makeReadonlyZf(lbl,val){
+  const wrap=document.createElement('div');wrap.className='zf';
+  const label=document.createElement('label');label.textContent=lbl;
+  const inp=document.createElement('input');
+  inp.type='text';inp.value=val;inp.readOnly=true;
+  wrap.appendChild(label);wrap.appendChild(inp);
+  return wrap;
+}
+
+function refreshFloorDisplay(i){
+  const z=getZones(i);
+  const tot=z.usage+z.common+z.park||1;
+  setT('ua'+i,fmt(z.usage)+' م²');
+  setT('ca'+i,fmt(z.common)+' م²');
+  setT('pa'+i,fmt(z.park)+' م²');
+  setT('fg'+i,fmt(z.gross)+' م²');
+  const bar=$('bar'+i);
+  if(bar){
+    bar.children[0].style.width=(z.usage/tot*100).toFixed(1)+'%';
+    bar.children[1].style.width=(z.common/tot*100).toFixed(1)+'%';
+    bar.children[2].style.width=(z.park/tot*100).toFixed(1)+'%';
+  }
+}
+
+function markOverride(i,field){
+  if(!floors[i].overridden)floors[i].overridden={};
+  floors[i].overridden[field]=true;
+  const sb=$('flsync'+i);
+  if(sb&&sb.tagName==='SPAN'){
+    const btn=document.createElement('button');
+    btn.id='flsync'+i;btn.className='resync-btn';btn.textContent='إعادة مزامنة';
+    btn.onclick=(function(idx){return function(){resetFloor(idx);};})(i);
+    sb.parentNode.replaceChild(btn,sb);
+  }
+}
+
+function resetFloor(i){
+  floors[i].overridden={};
+  floors[i].commonFinishOverridden=false;
+  floors[i].parkFinishOverridden=false;
+  syncFromGF();
+  applyDefaults();
+  renderFloors();
+  calc();
+}
+
+function floorR(el){
+  const i=parseInt(el.dataset.fl),t=el.dataset.ft;
+  floors[i][t]=Math.max(0,Math.min(100,parseInt(el.value)||0));
+  const fl=floors[i],sum=fl.usageRatio+fl.commonRatio+fl.parkRatio;
+  const err=$('rerr'+i);
+  if(err){err.style.display=sum>100?'block':'none';err.textContent='مجموع النسب '+sum+'% — يجب ألا يتجاوز 100%';}
+  if(isUpper(i))markOverride(i,t);
+  if(i===0){syncFromGF();floors.forEach(function(_,j){if(j>0)refreshFloorDisplay(j);});}
+  refreshFloorDisplay(i);
+  if(isMez(i-1)||i===0)refreshFloorDisplay(1);
+  calc();
+}
+
+function floorV(el){
+  const i=parseInt(el.dataset.fl),t=el.dataset.ft;
+  if(t==='type'){
+    floors[i].type=el.value;
+    floors[i].rentPerSqm=TYPE_RENT[el.value]||450;
+    const ri=document.querySelector('[data-fl="'+i+'"][data-ft="rentPerSqm"]');
+    if(ri)ri.value=floors[i].rentPerSqm;
+    const bar=$('bar'+i);
+    if(bar)bar.children[0].style.background=TYPE_COL[el.value]||'#378ADD';
+    // update usage title via id
+    const utEl=$('ut'+i);if(utEl)utEl.textContent=TYPE_LBL[el.value]||'';
+    if(isUpper(i)){markOverride(i,'type');markOverride(i,'rentPerSqm');}
+    if(i===0){syncFromGF();renderFloors();} // نوع الاستخدام: re-render مقبول
+  } else {
+    floors[i][t]=parseFloat(el.value)||0;
+    if(t==='structCost'){
+      floors[i].structOverridden=true;
+      const tag=$('stag'+i);if(tag)tag.textContent='(مخصص)';
+    }
+    if(t==='commonFinish') floors[i].commonFinishOverridden=true;
+    if(t==='parkFinish')   floors[i].parkFinishOverridden=true;
+    if(isUpper(i))markOverride(i,t);
+    if(i===0&&SYNC_FIELDS.indexOf(t)>=0){
+      // مزامنة القيم بدون إعادة رسم — لتجنب فقدان التركيز
+      syncFromGF();
+      floors.forEach(function(_,j){ if(j>0) refreshFloorDisplay(j); });
+    }
+  }
+  calc();
+}
+
+/* ── main calc ── */
+function calc(){
+  const landArea=g('landArea'),landPrice=g('landPrice');
+  const vacancy=g('vacancy')/100,targetYield=g('targetYield')/100;
+  const govRate=g('govRate')||0,designFees=g('designFees'),cont=g('contingency')/100;
+  const parkSqm=g('parkSqm')||30;
+  const pR={commercial:g('parkPerCom')||25,office:g('parkPerOff')||50,residential:g('parkPerRes')||100};
+  const landVal=landArea*landPrice;
+
+  /* basements */
+  let bsStructTotal=0,bsFinishTotal=0,totalPkAvail=0,bsAreaTotal=0;
+  const pkRows=[];
+  const costRows=[];
+  const incomeRows=[];
+  basements.forEach(function(bs,i){
+    const comA=bs.area*(bs.commonRatio/100),pkA=bs.area*(bs.parkRatio/100);
+    bsStructTotal+=bs.area*bs.structCost;
+    bsAreaTotal+=bs.area;
+    bsFinishTotal+=comA*bs.commonFinish+pkA*bs.parkFinish;
+    const pkAvail=Math.floor(pkA/parkSqm);
+    totalPkAvail+=pkAvail;
+    setT('bCSt'+i,fmt(comA)+' م²');setT('bPSt'+i,fmt(pkA)+' م²');setT('bPCt'+i,pkAvail);
+    const lbl=basements.length===1?'البدروم':'البدروم '+(FLOOR_NAMES[i]||i+1);
+    pkRows.push({label:lbl,avail:pkAvail,req:0,diff:pkAvail});
+    const bsFin=comA*bs.commonFinish+pkA*bs.parkFinish;
+    costRows.push({label:lbl,struct:bs.area*bs.structCost,finish:bsFin,total:bs.area*bs.structCost+bsFin});
+  });
+
+  /* floors */
+  let flStructTotal=0,flFinishTotal=0,totalIncome=0,totalPkReq=0,flAreaTotal=0;
+  floors.forEach(function(fl,i){
+    const mezFloor=isMez(i);
+    if(!mezFloor&&fl.usageRatio+fl.commonRatio+fl.parkRatio>100)return;
+    const z=getZones(i);
+    const pAvail=Math.floor(z.park/parkSqm);
+    const pReq=Math.ceil(z.usage/(pR[fl.type]||50));
+    flStructTotal+=z.gross*fl.structCost;
+    flAreaTotal+=z.gross;
+    flFinishTotal+=z.usage*fl.usageFinish+z.common*fl.commonFinish+z.park*fl.parkFinish;
+    totalIncome+=z.usage*fl.rentPerSqm;
+    totalPkReq+=pReq;totalPkAvail+=pAvail;
+    pkRows.push({label:floorLabel(i),avail:pAvail,req:pReq,diff:pAvail-pReq});
+    const fStruct=z.gross*fl.structCost;
+    const fFin=z.usage*fl.usageFinish+z.common*fl.commonFinish+z.park*fl.parkFinish;
+    costRows.push({label:floorLabel(i),struct:fStruct,finish:fFin,total:fStruct+fFin});
+    incomeRows.push({label:floorLabel(i),area:z.usage,rent:fl.rentPerSqm,annual:z.usage*fl.rentPerSqm});
+    setT('freq'+i,pReq);setT('fav'+i,pAvail);
+    const diff=pAvail-pReq;
+    const de=$('fdf'+i);
+    if(de){de.textContent=(diff>=0?'+':'')+diff;de.style.color=diff>=0?'#1D9E75':'#c0392b';}
+  });
+
+  const totalStructRaw=bsStructTotal+flStructTotal;
+  const totalBuiltArea=bsAreaTotal+flAreaTotal;
+  const totalFinishRaw=bsFinishTotal+flFinishTotal;
+  const totalBuildRaw=totalStructRaw+totalFinishRaw;
+  const govFees=govRate*totalBuiltArea;
+  const gd=$('govFeesDisplay');if(gd)gd.textContent=fmt(govFees)+' ريال';
+  const contAmt=totalBuildRaw*cont;
+  const ratio=totalBuildRaw>0?1+cont:1;
+  const totalStruct=totalStructRaw*ratio;
+  const totalFinish=totalFinishRaw*ratio;
+  const finalBuild=totalBuildRaw+contAmt;
+  const totalCost=landVal+finalBuild+govFees+designFees;
+  const netIncome=totalIncome*(1-vacancy);
+  const yieldPct=totalCost>0?netIncome/totalCost:0;
+  const pbTotal=netIncome>0?totalCost/netIncome:Infinity;
+  const pbBuild=netIncome>0?finalBuild/netIncome:Infinity;
+  const mktVal=targetYield>0?netIncome/targetYield:0;
+  const fairLand=mktVal-finalBuild-govFees-designFees;
+  const fairSqm=landArea>0?fairLand/landArea:0;
+  const totalDiff=totalPkAvail-totalPkReq;
+
+  /* parking */
+  const rows=pkRows.map(function(r){
+    return '<tr><td>'+r.label+'</td><td style="text-align:center">'+r.avail+'</td>'+
+      '<td style="text-align:center">'+(r.req===0?'-':r.req)+'</td>'+
+      '<td style="text-align:center;font-weight:700;color:'+(r.diff>=0?'#1D9E75':'#c0392b')+'">'+(r.diff>=0?'+':'')+r.diff+'</td></tr>';
+  }).join('');
+  $('parkingSummary').innerHTML=
+    '<div class="g3">'+
+    '<div class="mcard"><div class="lbl">إجمالي المتوفر</div><div class="val">'+totalPkAvail+'</div><div class="sub">موقف</div></div>'+
+    '<div class="mcard"><div class="lbl">إجمالي المطلوب</div><div class="val">'+totalPkReq+'</div><div class="sub">موقف</div></div>'+
+    '<div class="mcard"><div class="lbl">الوفر / العجز</div><div class="val" style="color:'+(totalDiff>=0?'#1D9E75':'#c0392b')+'">'+(totalDiff>=0?'+':'')+totalDiff+'</div></div>'+
+    '</div>'+
+    '<div class="pstatus '+(totalDiff>=0?'park-ok':'park-warn')+'">'+(totalDiff>=0?'وفر '+totalDiff+' موقف — المشروع يحقق متطلبات المواقف':'عجز '+Math.abs(totalDiff)+' موقف — المشروع يحتاج مواقف إضافية')+'</div>'+
+    '<table class="pk-table"><thead><tr><th>الدور</th><th style="text-align:center">متوفر</th><th style="text-align:center">مطلوب</th><th style="text-align:center">الفرق</th></tr></thead><tbody>'+rows+'</tbody></table>';
+
+  /* cost table */
+  var totalCostRowStruct=0,totalCostRowFinish=0;
+  var costRowsHtml=costRows.map(function(r){
+    totalCostRowStruct+=r.struct;totalCostRowFinish+=r.finish;
+    return '<tr><td>'+r.label+'</td><td class="num">'+fmt(r.struct)+'</td><td class="num">'+fmt(r.finish)+'</td><td class="num">'+fmt(r.total)+'</td></tr>';
+  }).join('');
+  costRowsHtml+='<tr><td>الإجمالي</td><td class="num">'+fmt(totalCostRowStruct)+'</td><td class="num">'+fmt(totalCostRowFinish)+'</td><td class="num">'+fmt(totalCostRowStruct+totalCostRowFinish)+'</td></tr>';
+  $('costTable').innerHTML='<table class="dt"><thead><tr><th>الدور</th><th>العظم (ريال)</th><th>التشطيب (ريال)</th><th>الإجمالي (ريال)</th></tr></thead><tbody>'+costRowsHtml+'</tbody></table>';
+
+  /* income table */
+  var totalAnnual=0;
+  var incomeRowsHtml=incomeRows.map(function(r){
+    totalAnnual+=r.annual;
+    return '<tr><td>'+r.label+'</td><td class="num">'+Math.round(r.area).toLocaleString('ar-SA')+'</td><td class="num">'+fmt(r.rent)+'</td><td class="good">'+fmt(r.annual)+'</td></tr>';
+  }).join('');
+  incomeRowsHtml+='<tr><td>الإجمالي</td><td class="num">-</td><td class="num">-</td><td class="good">'+fmt(totalAnnual)+'</td></tr>';
+  $('incomeTable').innerHTML='<table class="dt"><thead><tr><th>الدور</th><th>المساحة (م²)</th><th>الإيجار/م²/س</th><th>الإيجار السنوي</th></tr></thead><tbody>'+incomeRowsHtml+'</tbody></table>';
+
+  /* results */
+  const yC=yieldPct>=targetYield?'good':yieldPct>=targetYield*0.7?'warnc':'bad';
+  const fC=fairLand>=landVal*0.9?'good':fairLand>=landVal*0.7?'warnc':'bad';
+  let vBg='#FAEEDA',vCl='#5a3a00',vTx='المشروع على الحد: هامش أمان ضيق';
+  if(fairLand>=landVal){vBg='#e8f8f0';vCl='#1a5c3a';vTx='المشروع مجدٍ: القيمة العادلة أعلى من السوق بهامش '+Math.round((fairLand/landVal-1)*100)+'%';}
+  else if(fairLand<landVal*0.85){vBg='#fdecea';vCl='#7b1e1e';vTx='تحذير: القيمة العادلة أقل من السوق بفارق '+Math.round((1-fairLand/landVal)*100)+'%';}
+  const contRow=cont>0?'<div class="cb-row"><span class="cb-lbl">طوارئ ('+Math.round(cont*100)+'%)</span><span class="cb-val">'+fmt(contAmt)+' ريال</span></div>':'';
+
+  $('resultsSection').innerHTML=
+    '<div class="g2">'+
+    '<div class="mcard"><div class="lbl">قيمة الأرض بالسوق</div><div class="val">'+fmt(landVal)+'</div><div class="sub">ريال</div></div>'+
+    '<div class="mcard"><div class="lbl">تكلفة البناء الكاملة</div><div class="val">'+fmt(finalBuild)+'</div><div class="sub">ريال</div></div>'+
+    '</div>'+
+    '<div class="cost-breakdown"><div class="cb-title">تفصيل تكلفة البناء</div>'+
+    '<div class="cb-row"><span class="cb-lbl">إجمالي مسطحات البناء (م²)</span><span class="cb-val">'+fmt(totalBuiltArea)+' م²</span></div>'+
+    '<div class="cb-row"><span class="cb-lbl">تكلفة العظم</span><span class="cb-val">'+fmt(totalStruct)+' ريال</span></div>'+
+    '<div class="cb-row"><span class="cb-lbl">تكلفة التشطيبات</span><span class="cb-val">'+fmt(totalFinish)+' ريال</span></div>'+
+    contRow+
+    '<div class="cb-row"><span class="cb-lbl">الإجمالي</span><span class="cb-val">'+fmt(finalBuild)+' ريال</span></div>'+
+    '</div>'+
+    '<div class="mcard" style="margin-bottom:.38rem"><div class="lbl">تكلفة المشروع الكاملة (أرض + بناء + إضافيات)</div><div class="val result-big">'+fmt(totalCost)+'</div><div class="sub">ريال</div></div>'+
+    '<div class="g2">'+
+    '<div class="mcard"><div class="lbl">الدخل الإجمالي (100%)</div><div class="val">'+fmt(totalIncome)+'</div><div class="sub">ريال/سنة</div></div>'+
+    '<div class="mcard"><div class="lbl">الدخل بعد الشاغر '+Math.round(vacancy*100)+'%</div><div class="val">'+fmt(netIncome)+'</div><div class="sub">ريال/سنة</div></div>'+
+    '</div>'+
+    '<div class="g4">'+
+    '<div class="mcard"><div class="lbl">نسبة العائد</div><div class="val '+yC+'">'+fmtPct(yieldPct)+'</div></div>'+
+    '<div class="mcard"><div class="lbl">استرداد المشروع</div><div class="val">'+(isFinite(pbTotal)?pbTotal.toFixed(1):'-')+'</div><div class="sub">سنة</div></div>'+
+    '<div class="mcard"><div class="lbl">استرداد البناء</div><div class="val">'+(isFinite(pbBuild)?pbBuild.toFixed(1):'-')+'</div><div class="sub">سنة</div></div>'+
+    '<div class="mcard"><div class="lbl">القيمة السوقية</div><div class="val">'+fmt(mktVal)+'</div><div class="sub">ريال</div></div>'+
+    '</div>'+
+    '<div class="mcard"><div class="lbl">القيمة العادلة للأرض (عند عائد '+Math.round(targetYield*100)+'%)</div><div class="val result-big '+fC+'">'+fmt(fairLand)+'</div><div class="sub">'+(fairSqm>0?'سعر المتر: '+Math.round(fairSqm).toLocaleString('ar-SA')+' ريال':'')+'</div></div>'+
+    '<div class="verdict" style="background:'+vBg+';color:'+vCl+'">'+vTx+'</div>';
+}
+
+init();
+</script>
+
+</body>
+</html>
